@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rastreabilidade de Medicamentos</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+
+  <body>
+    <header class="topo">
+      <h1>💊 Rastreabilidade de Medicamentos</h1>
+      <div>
+        <label for="papel">Atuar como:</label>
+        <select id="papel">
+          <option value="consumidor">Consumidor (só consulta)</option>
+          <option value="fabricante">Fabricante</option>
+          <option value="distribuidor">Distribuidor</option>
+          <option value="farmacia">Farmácia</option>
+          <option value="admin">Admin / Regulador</option>
+        </select>
+        <div class="conta" id="contaAtual"></div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Consulta pública (qualquer pessoa) -->
+      <section class="card">
+        <h2>Verificar caixa</h2>
+        <form class="linha" id="formConsulta">
+          <input id="codigoConsulta" placeholder="Código da caixa (ex.: CX-0001)" />
+          <button type="submit">Verificar</button>
+        </form>
+        <div id="resultado"></div>
+      </section>
+
+      <!-- Fabricante -->
+      <section class="card painel oculto" data-papel="fabricante">
+        <h2>Fabricante</h2>
+
+        <h3>1. Cadastrar lote</h3>
+        <div class="linha">
+          <input id="loteId" placeholder="ID do lote (ex.: LOTE-2026-010)" />
+          <input id="medicamento" placeholder="Medicamento" />
+          <input id="validade" type="date" />
+          <button id="btnLote">Cadastrar lote</button>
+        </div>
+
+        <h3>2. Cadastrar caixas</h3>
+        <div class="linha">
+          <input id="loteCaixas" placeholder="ID do lote" />
+          <input id="prefixo" placeholder="Prefixo do código (ex.: CX-A)" />
+          <input id="qtd" class="curto" type="number" min="1" max="20" value="3" />
+          <button id="btnCaixas">Cadastrar caixas</button>
+        </div>
+        <div class="codigos" id="codigos"></div>
+
+        <h3>3. Registrar saída da fábrica</h3>
+        <div class="linha">
+          <input id="codSaida" placeholder="Código da caixa" />
+          <button data-acao="registrarSaidaFabrica" data-campo="codSaida">Registrar saída</button>
+        </div>
+
+        <h3>4. Recolher lote</h3>
+        <div class="linha">
+          <input id="loteRecolherFab" placeholder="ID do lote" />
+          <input id="motivoFab" placeholder="Motivo" />
+          <button class="perigo" data-recolher-lote="loteRecolherFab" data-recolher-motivo="motivoFab">
+            Recolher lote
+          </button>
+        </div>
+
+        <div class="msg" id="msg-fabricante"></div>
+      </section>
+
+      <!-- Distribuidor -->
+      <section class="card painel oculto" data-papel="distribuidor">
+        <h2>Distribuidor</h2>
+        <div class="linha">
+          <input id="codDistrib" placeholder="Código da caixa" />
+          <button data-acao="registrarChegadaDistribuidor" data-campo="codDistrib">Registrar chegada</button>
+        </div>
+        <div class="msg" id="msg-distribuidor"></div>
+      </section>
+
+      <!-- Farmácia -->
+      <section class="card painel oculto" data-papel="farmacia">
+        <h2>Farmácia</h2>
+        <div class="linha">
+          <input id="codFarmacia" placeholder="Código da caixa" />
+          <button data-acao="registrarChegadaFarmacia" data-campo="codFarmacia">Registrar chegada</button>
+          <button data-acao="registrarVenda" data-campo="codFarmacia">Registrar venda</button>
+        </div>
+        <div class="msg" id="msg-farmacia"></div>
+      </section>
+
+      <!-- Admin / Regulador -->
+      <section class="card painel oculto" data-papel="admin">
+        <h2>Admin / Regulador</h2>
+        <div class="linha">
+          <input id="loteRecolherAdm" placeholder="ID do lote" />
+          <input id="motivoAdm" placeholder="Motivo do recolhimento" />
+          <button class="perigo" data-recolher-lote="loteRecolherAdm" data-recolher-motivo="motivoAdm">
+            Recolher lote
+          </button>
+        </div>
+        <div class="msg" id="msg-admin"></div>
+      </section>
+    </main>
+  </body>
+</html>

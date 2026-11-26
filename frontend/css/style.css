@@ -1,0 +1,232 @@
+/* ==========================================================================
+   Rastreabilidade de Medicamentos — estilos
+   ========================================================================== */
+
+:root {
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --texto: #1d2733;
+  --suave: #5f6b7a;
+  --borda: #dde3ea;
+  --primaria: #0b6e4f;
+  --ok: #0b6e4f;
+  --alerta: #b45309;
+  --erro: #b91c1c;
+  --raio: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--texto);
+}
+
+/* ---------- Cabeçalho ---------- */
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: var(--primaria);
+  color: #fff;
+}
+
+.topo h1 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.topo select {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.conta {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+/* ---------- Layout ---------- */
+
+main {
+  display: grid;
+  gap: 20px;
+  max-width: 960px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.card {
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+}
+
+.card h3 {
+  margin: 18px 0 8px;
+  font-size: 0.95rem;
+  color: var(--suave);
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.oculto {
+  display: none;
+}
+
+/* ---------- Formulários ---------- */
+
+input {
+  flex: 1;
+  min-width: 160px;
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+input.curto {
+  flex: 0 0 90px;
+  min-width: 0;
+}
+
+button {
+  padding: 8px 14px;
+  border: 1px solid var(--primaria);
+  border-radius: 6px;
+  background: var(--primaria);
+  color: #fff;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(1.1);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+button.perigo {
+  background: var(--erro);
+  border-color: var(--erro);
+}
+
+/* ---------- Resultado da consulta ---------- */
+
+.selo {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.selo.ok {
+  background: var(--ok);
+}
+
+.selo.alerta {
+  background: var(--alerta);
+}
+
+.selo.erro {
+  background: var(--erro);
+}
+
+.detalhes {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 14px 0;
+}
+
+.detalhes dt {
+  color: var(--suave);
+}
+
+.detalhes dd {
+  margin: 0;
+}
+
+/* ---------- Linha do tempo ---------- */
+
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 2px solid var(--borda);
+}
+
+.timeline li {
+  position: relative;
+  padding: 0 0 14px 18px;
+}
+
+.timeline li::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--primaria);
+}
+
+.timeline small {
+  display: block;
+  color: var(--suave);
+}
+
+/* ---------- Mensagens e códigos ---------- */
+
+.msg {
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+
+.msg.ok {
+  color: var(--ok);
+}
+
+.msg.erro {
+  color: var(--erro);
+}
+
+.codigos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.codigos code {
+  padding: 4px 8px;
+  background: var(--bg);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+}
