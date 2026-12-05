@@ -51,9 +51,18 @@ body {
   font-size: 0.95rem;
 }
 
-.conta {
+.conta,
+.rede {
   font-size: 0.8rem;
   opacity: 0.85;
+}
+
+.rede {
+  margin-top: 4px;
+}
+
+.topo a {
+  color: #fff;
 }
 
 /* ---------- Layout ---------- */
@@ -217,6 +226,15 @@ button.perigo {
   color: var(--erro);
 }
 
+.msg.info {
+  color: var(--suave);
+}
+
+.msg a,
+.timeline a {
+  color: var(--primaria);
+}
+
 .codigos {
   display: flex;
   flex-wrap: wrap;
@@ -229,4 +247,133 @@ button.perigo {
   background: var(--bg);
   border: 1px solid var(--borda);
   border-radius: 6px;
+}
+
+/* ---------- Conta conectada (topo) ---------- */
+
+.conta-area {
+  text-align: right;
+}
+
+.conta-area label {
+  font-size: 0.85rem;
+  margin-right: 6px;
+}
+
+.conta-linha {
+  margin-bottom: 4px;
+}
+
+.conta-erro {
+  max-width: 320px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: #ffd7d7;
+}
+
+.selo-papel {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--texto);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.selo-papel.papel-admin {
+  background: #fde68a;
+}
+
+.selo-papel.papel-nenhum {
+  background: #e5e7eb;
+}
+
+/* ---------- Variações de botão ---------- */
+
+button.claro {
+  background: #fff;
+  color: var(--primaria);
+  border-color: #fff;
+  font-weight: 600;
+}
+
+button.secundario {
+  background: #fff;
+  color: var(--primaria);
+}
+
+button.pequeno {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
+select {
+  padding: 8px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  background: #fff;
+}
+
+.topo select {
+  max-width: 280px;
+}
+
+/* ---------- Textos auxiliares ---------- */
+
+.dica {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  color: var(--suave);
+}
+
+.opcao {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.9rem;
+}
+
+.opcao input {
+  flex: 0;
+  min-width: 0;
+}
+
+.aviso {
+  border-color: #f2c97d;
+  background: #fffbeb;
+}
+
+.endereco {
+  padding: 6px 10px;
+  background: #fff;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  word-break: break-all;
+}
+
+/* ---------- Tabela de empresas ---------- */
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.tabela th,
+.tabela td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--borda);
+  text-align: left;
+}
+
+.tabela th {
+  color: var(--suave);
+  font-weight: 600;
+}
+
+.tabela a {
+  color: var(--primaria);
 }
