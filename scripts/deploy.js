@@ -1,53 +1,82 @@
-// Faz o deploy do contrato na rede local e registra os participantes de exemplo.
-// Contas do Hardhat: #0 admin, #1 fabricante, #2 distribuidor, #3 farmácia.
-const fs = require("fs");
-const path = require("path");
+// Faz o deploy do contrato. Quem faz o deploy vira o ADMIN do contrato.
+//   npm run deploy           -> rede local
+//   npm run deploy:sepolia   -> Sepolia
+//
+// As empresas (fabricante, distribuidor e farmácia) NÃO são cadastradas aqui:
+// o admin cadastra cada uma pela página, conectado com o MetaMask.
 const hre = require("hardhat");
+const { infoRede, salvar } = require("./deployments");
+const { ErroDoScript, executar } = require("./erros");
 
-const PAPEL = { Fabricante: 1, Distribuidor: 2, Farmacia: 3 };
-const CAMINHO_CONFIG = path.join(__dirname, "..", "frontend", "contrato.json");
+const { ethers, network } = hre;
+const REDE = network.name;
 
-async function main() {
-  const [admin, fabricante, distribuidor, farmacia] = await hre.ethers.getSigners();
+async function principal() {
+  const info = infoRede(REDE);
+  const [admin] = await ethers.getSigners();
 
-  const contrato = await hre.ethers.deployContract("RastreioMedicamentos");
-  await contrato.waitForDeployment();
-  const endereco = await contrato.getAddress();
-  console.log("Contrato implantado em:", endereco);
-
-  const participantes = [
-    [fabricante.address, PAPEL.Fabricante, "Laboratório Saúde S.A."],
-    [distribuidor.address, PAPEL.Distribuidor, "Distribuidora RápidaMed"],
-    [farmacia.address, PAPEL.Farmacia, "Farmácia Bem Estar"],
-  ];
-  for (const [conta, papel, nome] of participantes) {
-    await (await contrato.registrarParticipante(conta, papel, nome)).wait();
+  if (!admin) {
+    throw new ErroDoScript(
+      "Nenhuma conta de admin configurada. Coloque a chave privada da conta admin em ADMIN_PRIVATE_KEY " +
+        "no arquivo .env (copie o .env.example se ainda não tiver o .env)."
+    );
   }
 
-  console.log("Participantes registrados:");
-  console.log("  Admin        ", admin.address);
-  console.log("  Fabricante   ", fabricante.address);
-  console.log("  Distribuidor ", distribuidor.address);
-  console.log("  Farmácia     ", farmacia.address);
+  console.log(`Rede:  ${info.nome}`);
+  console.log(`Admin: ${admin.address}`);
+
+  await garantirSaldo(admin);
+
+  console.log("\nImplantando o contrato...");
+  const contrato = await ethers.deployContract("RastreioMedicamentos");
+  await contrato.waitForDeployment();
+  const endereco = await contrato.getAddress();
+  const blocoDeploy = (await contrato.deploymentTransaction().wait()).blockNumber;
+  console.log(`✔ Contrato implantado em ${endereco}`);
 
   // Salva endereço + ABI para o frontend usar
   const artefato = await hre.artifacts.readArtifact("RastreioMedicamentos");
-  const config = {
+  const arquivo = salvar(REDE, {
+    rede: REDE,
+    nomeRede: info.nome,
+    chainId: info.chainId,
+    rpc: info.rpc,
+    explorador: info.explorador,
     endereco,
-    rpc: "http://127.0.0.1:8545",
-    contas: {
-      admin: admin.address,
-      fabricante: fabricante.address,
-      distribuidor: distribuidor.address,
-      farmacia: farmacia.address,
-    },
+    blocoDeploy,
+    admin: admin.address,
     abi: artefato.abi,
-  };
-  fs.writeFileSync(CAMINHO_CONFIG, JSON.stringify(config, null, 2));
-  console.log("Configuração do frontend salva em frontend/contrato.json");
+  });
+  console.log(`✔ Configuração salva em ${arquivo}`);
+  if (info.explorador) console.log(`  Ver no Etherscan: ${info.explorador}/address/${endereco}`);
+
+  console.log("\nPróximos passos:");
+  if (REDE === "localhost") {
+    console.log("  • (opcional) npm run seed      -> cadastra empresas e caixas de exemplo");
+    console.log("  • npm run frontend             -> abre a página em http://localhost:3000");
+  } else {
+    console.log(`  • npm run frontend:${REDE}     -> abre a página em http://localhost:3000`);
+  }
+  console.log(`  • No MetaMask, conecte com a conta admin (${admin.address}) e cadastre as empresas.`);
 }
 
-main().catch((erro) => {
-  console.error(erro);
-  process.exitCode = 1;
-});
+async function garantirSaldo(admin) {
+  const saldo = await ethers.provider.getBalance(admin);
+
+  if (REDE === "localhost") {
+    // Na rede local, uma chave vinda do .env começa sem ETH: o próprio nó deposita ETH fictício.
+    if (saldo < ethers.parseEther("10")) {
+      await ethers.provider.send("hardhat_setBalance", [admin.address, ethers.toQuantity(ethers.parseEther("10000"))]);
+      console.log("Saldo:  10000 ETH fictícios (depositados pelo nó local)");
+      return;
+    }
+  } else if (saldo === 0n) {
+    throw new ErroDoScript(
+      `A conta admin ${admin.address} está sem ETH na ${infoRede(REDE).nome}. ` +
+        "Peça ETH de teste num faucet (ex.: https://cloud.google.com/application/web3/faucet/ethereum/sepolia) e tente de novo."
+    );
+  }
+  console.log(`Saldo: ${ethers.formatEther(saldo)} ETH`);
+}
+
+executar(principal, REDE);
