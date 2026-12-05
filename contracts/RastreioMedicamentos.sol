@@ -3,8 +3,11 @@ pragma solidity ^0.8.24;
 
 /// @title Rastreabilidade de Medicamentos
 /// @notice Rastreia cada caixa de medicamento da fábrica até a farmácia.
+///         O admin (quem fez o deploy) cadastra as empresas participantes.
 ///         Fabricante, distribuidor e farmácia gravam eventos; qualquer pessoa consulta.
 ///         Lotes recolhidos ficam bloqueados para qualquer movimentação.
+/// @dev As mensagens de erro são textos em português, para aparecerem legíveis
+///      no MetaMask, no Etherscan e nos testes.
 contract RastreioMedicamentos {
     // ---------------------------------------------------------------------
     // Tipos
@@ -53,6 +56,9 @@ contract RastreioMedicamentos {
     address public immutable admin; // órgão regulador / quem fez o deploy
 
     mapping(address => Participante) public participantes;
+    address[] private contasCadastradas;          // para o admin listar as empresas
+    mapping(address => bool) private jaCadastrada;
+
     mapping(string => Lote) private lotes;
     mapping(string => Caixa) private caixas;
     mapping(string => Evento[]) private historico;
@@ -69,30 +75,18 @@ contract RastreioMedicamentos {
     event LoteRecolhido(string loteId, string motivo);
 
     // ---------------------------------------------------------------------
-    // Erros
-    // ---------------------------------------------------------------------
-
-    error ApenasAdmin();
-    error PapelInvalido(Papel esperado);
-    error LoteJaExiste();
-    error LoteInexistente();
-    error CaixaJaExiste();
-    error CaixaInexistente();
-    error LoteBloqueado(string motivo);
-    error EtapaForaDeOrdem(Etapa atual, Etapa tentada);
-    error NaoEhFabricanteDoLote();
-
-    // ---------------------------------------------------------------------
     // Modificadores
     // ---------------------------------------------------------------------
 
     modifier apenasAdmin() {
-        if (msg.sender != admin) revert ApenasAdmin();
+        if (msg.sender != admin) revert(unicode"Apenas o admin pode fazer isso.");
         _;
     }
 
     modifier apenasPapel(Papel p) {
-        if (participantes[msg.sender].papel != p) revert PapelInvalido(p);
+        if (participantes[msg.sender].papel != p) {
+            revert(string.concat(unicode"Sua conta não está cadastrada como ", _nomePapel(p), "."));
+        }
         _;
     }
 
@@ -104,10 +98,28 @@ contract RastreioMedicamentos {
     // Administração
     // ---------------------------------------------------------------------
 
-    /// @notice Admin cadastra uma empresa (fabricante, distribuidor ou farmácia).
+    /// @notice Admin cadastra (ou altera) uma empresa: fabricante, distribuidor ou farmácia.
+    ///         Para descadastrar, use o papel Nenhum.
     function registrarParticipante(address conta, Papel papel, string calldata nome) external apenasAdmin {
+        if (conta == address(0)) revert(unicode"Endereço inválido.");
+        if (conta == admin) revert(unicode"A conta do admin não pode ser cadastrada como participante.");
+        if (papel != Papel.Nenhum && bytes(nome).length == 0) revert(unicode"Informe o nome da empresa.");
+
         participantes[conta] = Participante(papel, nome);
+        if (!jaCadastrada[conta]) {
+            jaCadastrada[conta] = true;
+            contasCadastradas.push(conta);
+        }
         emit ParticipanteRegistrado(conta, papel, nome);
+    }
+
+    /// @notice Lista todas as contas que já foram cadastradas (inclusive as descadastradas, com papel Nenhum).
+    function listarParticipantes() external view returns (address[] memory contas, Participante[] memory dados) {
+        contas = contasCadastradas;
+        dados = new Participante[](contas.length);
+        for (uint256 i = 0; i < contas.length; i++) {
+            dados[i] = participantes[contas[i]];
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -118,7 +130,8 @@ contract RastreioMedicamentos {
         external
         apenasPapel(Papel.Fabricante)
     {
-        if (lotes[loteId].existe) revert LoteJaExiste();
+        if (bytes(loteId).length == 0) revert(unicode"Informe o ID do lote.");
+        if (lotes[loteId].existe) revert(unicode"Já existe um lote com esse ID.");
         lotes[loteId] = Lote(true, medicamento, msg.sender, validade, false, "");
         emit LoteCadastrado(loteId, medicamento, msg.sender);
     }
@@ -129,10 +142,11 @@ contract RastreioMedicamentos {
         apenasPapel(Papel.Fabricante)
     {
         Lote storage lote = lotes[loteId];
-        if (!lote.existe) revert LoteInexistente();
-        if (lote.fabricante != msg.sender) revert NaoEhFabricanteDoLote();
-        if (lote.recolhido) revert LoteBloqueado(lote.motivoRecolhimento);
-        if (caixas[codigo].existe) revert CaixaJaExiste();
+        if (!lote.existe) revert(unicode"Lote não encontrado.");
+        if (lote.fabricante != msg.sender) revert(unicode"Este lote pertence a outro fabricante.");
+        _exigirNaoRecolhido(lote);
+        if (bytes(codigo).length == 0) revert(unicode"Informe o código da caixa.");
+        if (caixas[codigo].existe) revert(unicode"Já existe uma caixa com esse código.");
 
         caixas[codigo] = Caixa(true, loteId, Etapa.Cadastrada);
         caixasDoLote[loteId].push(codigo);
@@ -143,8 +157,11 @@ contract RastreioMedicamentos {
     /// @notice Fabricante (dono do lote) ou admin recolhe um lote: todas as caixas ficam bloqueadas.
     function recolherLote(string calldata loteId, string calldata motivo) external {
         Lote storage lote = lotes[loteId];
-        if (!lote.existe) revert LoteInexistente();
-        if (msg.sender != admin && msg.sender != lote.fabricante) revert NaoEhFabricanteDoLote();
+        if (!lote.existe) revert(unicode"Lote não encontrado.");
+        if (msg.sender != admin && msg.sender != lote.fabricante) {
+            revert(unicode"Só o fabricante do lote ou o admin podem recolher este lote.");
+        }
+        if (lote.recolhido) revert(unicode"Este lote já foi recolhido.");
         lote.recolhido = true;
         lote.motivoRecolhimento = motivo;
         emit LoteRecolhido(loteId, motivo);
@@ -156,7 +173,7 @@ contract RastreioMedicamentos {
 
     function registrarSaidaFabrica(string calldata codigo) external apenasPapel(Papel.Fabricante) {
         Caixa storage c = _caixaValida(codigo);
-        if (lotes[c.loteId].fabricante != msg.sender) revert NaoEhFabricanteDoLote();
+        if (lotes[c.loteId].fabricante != msg.sender) revert(unicode"Este lote pertence a outro fabricante.");
         _avancar(codigo, c, Etapa.SaiuDaFabrica);
     }
 
@@ -228,16 +245,46 @@ contract RastreioMedicamentos {
 
     function _caixaValida(string calldata codigo) private view returns (Caixa storage c) {
         c = caixas[codigo];
-        if (!c.existe) revert CaixaInexistente();
-        Lote storage l = lotes[c.loteId];
-        if (l.recolhido) revert LoteBloqueado(l.motivoRecolhimento);
+        if (!c.existe) revert(unicode"Caixa não encontrada (possível falsificação).");
+        _exigirNaoRecolhido(lotes[c.loteId]);
+    }
+
+    function _exigirNaoRecolhido(Lote storage lote) private view {
+        if (lote.recolhido) {
+            revert(string.concat(unicode"LOTE RECOLHIDO: movimentação bloqueada. Motivo: ", lote.motivoRecolhimento));
+        }
     }
 
     function _avancar(string calldata codigo, Caixa storage c, Etapa nova) private {
         // As etapas precisam acontecer exatamente em ordem.
-        if (uint8(nova) != uint8(c.etapaAtual) + 1) revert EtapaForaDeOrdem(c.etapaAtual, nova);
+        if (uint8(nova) != uint8(c.etapaAtual) + 1) {
+            revert(
+                string.concat(
+                    unicode"Etapa fora de ordem: a caixa está em \"",
+                    _nomeEtapa(c.etapaAtual),
+                    unicode"\" e não pode ir para \"",
+                    _nomeEtapa(nova),
+                    "\"."
+                )
+            );
+        }
         c.etapaAtual = nova;
         historico[codigo].push(Evento(nova, msg.sender, block.timestamp));
         emit EtapaRegistrada(codigo, nova, msg.sender);
+    }
+
+    function _nomePapel(Papel p) private pure returns (string memory) {
+        if (p == Papel.Fabricante) return "fabricante";
+        if (p == Papel.Distribuidor) return "distribuidor";
+        if (p == Papel.Farmacia) return unicode"farmácia";
+        return "participante";
+    }
+
+    function _nomeEtapa(Etapa e) private pure returns (string memory) {
+        if (e == Etapa.Cadastrada) return "cadastrada";
+        if (e == Etapa.SaiuDaFabrica) return unicode"saiu da fábrica";
+        if (e == Etapa.ChegouDistribuidor) return "chegou no distribuidor";
+        if (e == Etapa.ChegouFarmacia) return unicode"chegou na farmácia";
+        return "vendida";
     }
 }

@@ -3,4 +3,9 @@ artifacts/
 cache/
 typechain-types/
 coverage/
-frontend/contrato.json
+
+# Segredos (chaves privadas) — nunca commitar
+.env
+
+# Deploy local muda a cada "npm run node"; o da Sepolia é commitado
+deployments/localhost.json

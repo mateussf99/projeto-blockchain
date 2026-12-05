@@ -9,13 +9,23 @@
     "node": "hardhat node",
     "deploy": "hardhat run scripts/deploy.js --network localhost",
     "seed": "hardhat run scripts/seed.js --network localhost",
-    "frontend": "node scripts/serve.js"
+    "frontend": "node scripts/serve.js localhost",
+    "frontend:sem-carteira": "node scripts/serve.js localhost --sem-carteira",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "verify:sepolia": "hardhat run scripts/verify.js --network sepolia",
+    "frontend:sepolia": "node scripts/serve.js sepolia"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "dotenv": "^16.6.1",
     "hardhat": "^2.29.2"
   },
   "dependencies": {
     "ethers": "^6.17.0"
+  },
+  "overrides": {
+    "lodash": "^4.18.1",
+    "ws@8": "^8.23.1",
+    "bn.js@4": "^4.12.3"
   }
 }
