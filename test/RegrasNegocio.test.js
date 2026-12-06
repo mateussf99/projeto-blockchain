@@ -29,33 +29,48 @@ describe("Regras de negócio e integração do rastreio", function () {
 
   it("rejeita lotes duplicados, inexistentes e ações de outro fabricante", async function () {
     const { c, fab, outroFab } = await loadFixture(cenario);
-    await expect(c.connect(fab).cadastrarLote("L1", "Outro", 1)).to.be.revertedWithCustomError(c, "LoteJaExiste");
-    await expect(c.connect(fab).cadastrarCaixa("C2", "ausente")).to.be.revertedWithCustomError(c, "LoteInexistente");
-    await expect(c.connect(outroFab).cadastrarCaixa("C2", "L1")).to.be.revertedWithCustomError(c, "NaoEhFabricanteDoLote");
-    await expect(c.connect(outroFab).registrarSaidaFabrica("C1")).to.be.revertedWithCustomError(c, "NaoEhFabricanteDoLote");
-    await expect(c.connect(fab).recolherLote("ausente", "motivo")).to.be.revertedWithCustomError(c, "LoteInexistente");
+    await expect(c.connect(fab).cadastrarLote("L1", "Outro", 1)).to.be.revertedWith("Já existe um lote com esse ID.");
+    await expect(c.connect(fab).cadastrarCaixa("C2", "ausente")).to.be.revertedWith("Lote não encontrado.");
+    await expect(c.connect(outroFab).cadastrarCaixa("C2", "L1")).to.be.revertedWith("Este lote pertence a outro fabricante.");
+    await expect(c.connect(outroFab).registrarSaidaFabrica("C1")).to.be.revertedWith("Este lote pertence a outro fabricante.");
+    await expect(c.connect(fab).recolherLote("ausente", "motivo")).to.be.revertedWith("Lote não encontrado.");
   });
 
   it("verifica papéis e caixas inexistentes em todas as movimentações", async function () {
     const { c, fab, dist, farm, consumidor } = await loadFixture(cenario);
-    for (const [ator, metodo, papel] of [[fab, "registrarSaidaFabrica", 1], [dist, "registrarChegadaDistribuidor", 2], [farm, "registrarChegadaFarmacia", 3], [farm, "registrarVenda", 3]]) {
-      await expect(c.connect(consumidor)[metodo]("C1")).to.be.revertedWithCustomError(c, "PapelInvalido").withArgs(papel);
-      await expect(c.connect(ator)[metodo]("ausente")).to.be.revertedWithCustomError(c, "CaixaInexistente");
+    for (const [ator, metodo, papel] of [
+      [fab, "registrarSaidaFabrica", "fabricante"],
+      [dist, "registrarChegadaDistribuidor", "distribuidor"],
+      [farm, "registrarChegadaFarmacia", "farmácia"],
+      [farm, "registrarVenda", "farmácia"],
+    ]) {
+      await expect(c.connect(consumidor)[metodo]("C1")).to.be.revertedWith(`Sua conta não está cadastrada como ${papel}.`);
+      await expect(c.connect(ator)[metodo]("ausente")).to.be.revertedWith("Caixa não encontrada (possível falsificação).");
     }
   });
 
   it("registra eventos, atores e horários na sequência e preserva o histórico após rejeições", async function () {
     const { c, fab, dist, farm } = await loadFixture(cenario);
-    const passos = [[fab, "registrarSaidaFabrica", 1], [dist, "registrarChegadaDistribuidor", 2], [farm, "registrarChegadaFarmacia", 3], [farm, "registrarVenda", 4]];
-    await expect(c.connect(farm).registrarVenda("C1")).to.be.revertedWithCustomError(c, "EtapaForaDeOrdem").withArgs(0, 4);
-    for (const [ator, metodo, etapa] of passos) {
+    const passos = [
+      [fab, "registrarSaidaFabrica", "saiu da fábrica"],
+      [dist, "registrarChegadaDistribuidor", "chegou no distribuidor"],
+      [farm, "registrarChegadaFarmacia", "chegou na farmácia"],
+      [farm, "registrarVenda", "vendida"],
+    ];
+    await expect(c.connect(farm).registrarVenda("C1")).to.be.revertedWith(
+      'Etapa fora de ordem: a caixa está em "cadastrada" e não pode ir para "vendida".'
+    );
+    for (const [indice, [ator, metodo, nomeEtapa]] of passos.entries()) {
+      const etapa = indice + 1;
       const tx = await c.connect(ator)[metodo]("C1");
       await expect(tx).to.emit(c, "EtapaRegistrada").withArgs("C1", etapa, ator.address);
       const bloco = await ethers.provider.getBlock((await tx.wait()).blockNumber);
       const historico = await c.historicoCaixa("C1");
       expect(historico[etapa].ator).to.equal(ator.address);
       expect(historico[etapa].timestamp).to.equal(BigInt(bloco.timestamp));
-      await expect(c.connect(ator)[metodo]("C1")).to.be.revertedWithCustomError(c, "EtapaForaDeOrdem").withArgs(etapa, etapa);
+      await expect(c.connect(ator)[metodo]("C1")).to.be.revertedWith(
+        `Etapa fora de ordem: a caixa está em "${nomeEtapa}" e não pode ir para "${nomeEtapa}".`
+      );
     }
     expect(await c.historicoCaixa("C1")).to.have.length(5);
   });
@@ -73,8 +88,8 @@ describe("Regras de negócio e integração do rastreio", function () {
       expect(info.recolhido).to.equal(true);
       expect(info.motivoRecolhimento).to.equal("Contaminação");
     }
-    await expect(c.connect(fab).registrarSaidaFabrica("C1")).to.be.revertedWithCustomError(c, "LoteBloqueado").withArgs("Contaminação");
-    await expect(c.connect(dist).registrarChegadaDistribuidor("C2")).to.be.revertedWithCustomError(c, "LoteBloqueado");
+    await expect(c.connect(fab).registrarSaidaFabrica("C1")).to.be.revertedWith("LOTE RECOLHIDO: movimentação bloqueada. Motivo: Contaminação");
+    await expect(c.connect(dist).registrarChegadaDistribuidor("C2")).to.be.revertedWith("LOTE RECOLHIDO: movimentação bloqueada. Motivo: Contaminação");
     await c.connect(fab).registrarSaidaFabrica("C3");
     expect((await c.verificarCaixa("C3")).recolhido).to.equal(false);
     expect((await c.consultarLote("L1")).totalCaixas).to.equal(2);
