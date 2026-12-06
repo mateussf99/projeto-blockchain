@@ -25,7 +25,11 @@ export async function conectar() {
   if (!resposta.ok) throw new ErroAmigavel("Não achei o deploy do contrato. Rode o deploy da rede antes de abrir a página.");
   config = await resposta.json();
 
-  providerLeitura = new ethers.JsonRpcProvider(config.rpc, config.chainId, { staticNetwork: true });
+  providerLeitura = new ethers.JsonRpcProvider(config.rpc, config.chainId, {
+    staticNetwork: true,
+    // No Hardhat, uma transação pode mudar o resultado da estimativa antes de o cache expirar.
+    ...(usaCarteira() ? {} : { cacheTimeout: -1 }),
+  });
   contratoLeitura = new ethers.Contract(config.endereco, config.abi, providerLeitura);
 
   try {
