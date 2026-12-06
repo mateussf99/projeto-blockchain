@@ -2,6 +2,7 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
+    <meta name="theme-color" content="#0b6e4f" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Rastreabilidade de Medicamentos</title>
     <link rel="stylesheet" href="css/style.css" />
@@ -10,13 +11,16 @@
 
   <body>
     <header class="topo">
-      <div>
-        <h1>Rastreabilidade de Medicamentos</h1>
-        <div class="rede" id="infoRede"></div>
+      <div class="topo-interno">
+        <div class="marca">
+          <span class="marca-simbolo" aria-hidden="true"></span>
+          <div>
+            <h1>Rastreabilidade de Medicamentos</h1>
+            <div class="rede" id="infoRede"></div>
+          </div>
+        </div>
+        <div class="conta-area" id="contaArea"></div>
       </div>
-
-      <!-- Conta conectada: botão do MetaMask (ou lista de contas no modo sem carteira) -->
-      <div class="conta-area" id="contaArea"></div>
     </header>
 
     <main>
@@ -24,18 +28,22 @@
       <section class="card aviso oculto" id="avisoSemPapel"></section>
 
       <!-- Consulta pública (qualquer pessoa, sem carteira) -->
-      <section class="card">
-        <h2>Verificar caixa</h2>
+      <section class="card consulta" aria-labelledby="tituloConsulta">
+        <h2 id="tituloConsulta"><span class="icone-busca" aria-hidden="true"></span>Verificar caixa</h2>
+        <p class="dica">Confira a autenticidade e o histórico pelo código impresso na caixa.</p>
         <form class="linha" id="formConsulta">
-          <input id="codigoConsulta" placeholder="Código da caixa (ex.: CX-0001)" />
+          <div class="campo">
+            <label for="codigoConsulta">Código da caixa</label>
+            <input id="codigoConsulta" placeholder="Ex.: CX-0001" />
+          </div>
           <button type="submit">Verificar</button>
         </form>
-        <div id="resultado"></div>
+        <div id="resultado" aria-live="polite"></div>
       </section>
 
       <!-- Admin / Regulador -->
       <section class="card painel oculto" data-papel="admin">
-        <h2>Admin / Regulador</h2>
+        <h2><span class="icone-papel" aria-hidden="true">◇</span>Admin / Regulador</h2>
 
         <h3>Cadastrar empresa</h3>
         <p class="dica">
@@ -43,13 +51,22 @@
           Nunca peça nem digite a chave privada de ninguém.
         </p>
         <div class="linha">
-          <input id="novoEndereco" placeholder="Endereço da carteira (0x…)" />
-          <input id="novoNome" placeholder="Nome da empresa" />
-          <select id="novoPapel">
-            <option value="1">Fabricante</option>
-            <option value="2">Distribuidor</option>
-            <option value="3">Farmácia</option>
-          </select>
+          <div class="campo">
+            <label for="novoEndereco">Endereço da carteira</label>
+            <input id="novoEndereco" placeholder="0x…" />
+          </div>
+          <div class="campo">
+            <label for="novoNome">Nome da empresa</label>
+            <input id="novoNome" />
+          </div>
+          <div class="campo">
+            <label for="novoPapel">Papel da empresa</label>
+            <select id="novoPapel">
+              <option value="1">Fabricante</option>
+              <option value="2">Distribuidor</option>
+              <option value="3">Farmácia</option>
+            </select>
+          </div>
         </div>
         <div class="linha">
           <label class="opcao">
@@ -59,79 +76,118 @@
           <button id="btnCadastrarEmpresa">Cadastrar empresa</button>
         </div>
 
-        <h3>Empresas cadastradas</h3>
+        <h3 id="tituloEmpresas">Empresas cadastradas</h3>
         <div id="listaEmpresas"></div>
 
         <h3>Recolher lote</h3>
         <div class="linha">
-          <input id="loteRecolherAdm" placeholder="ID do lote" />
-          <input id="motivoAdm" placeholder="Motivo do recolhimento" />
+          <div class="campo">
+            <label for="loteRecolherAdm">ID do lote</label>
+            <input id="loteRecolherAdm" />
+          </div>
+          <div class="campo">
+            <label for="motivoAdm">Motivo do recolhimento</label>
+            <input id="motivoAdm" />
+          </div>
           <button class="perigo" data-recolher-lote="loteRecolherAdm" data-recolher-motivo="motivoAdm">
             Recolher lote
           </button>
         </div>
 
-        <div class="msg" id="msg-admin"></div>
+        <div class="msg" id="msg-admin" role="status"></div>
       </section>
 
       <!-- Fabricante -->
       <section class="card painel oculto" data-papel="fabricante">
-        <h2>Fabricante</h2>
+        <h2><span class="icone-papel" aria-hidden="true">▤</span>Fabricante</h2>
 
         <h3>1. Cadastrar lote</h3>
         <div class="linha">
-          <input id="loteId" placeholder="ID do lote (ex.: LOTE-2026-010)" />
-          <input id="medicamento" placeholder="Medicamento" />
-          <input id="validade" type="date" />
+          <div class="campo">
+            <label for="loteId">ID do lote</label>
+            <input id="loteId" placeholder="Ex.: LOTE-2026-010" />
+          </div>
+          <div class="campo">
+            <label for="medicamento">Medicamento</label>
+            <input id="medicamento" />
+          </div>
+          <div class="campo">
+            <label for="validade">Validade</label>
+            <input id="validade" type="date" />
+          </div>
           <button id="btnLote">Cadastrar lote</button>
         </div>
 
         <h3>2. Cadastrar caixas</h3>
         <div class="linha">
-          <input id="loteCaixas" placeholder="ID do lote" />
-          <input id="prefixo" placeholder="Prefixo do código (ex.: CX-A)" />
-          <input id="qtd" class="curto" type="number" min="1" max="20" value="3" />
+          <div class="campo">
+            <label for="loteCaixas">ID do lote</label>
+            <input id="loteCaixas" />
+          </div>
+          <div class="campo">
+            <label for="prefixo">Prefixo (opcional)</label>
+            <input id="prefixo" placeholder="Ex.: CX-A" />
+          </div>
+          <div class="campo curto">
+            <label for="qtd">Quantidade</label>
+            <input id="qtd" type="number" min="1" max="20" value="3" />
+          </div>
           <button id="btnCaixas">Cadastrar caixas</button>
         </div>
-        <div class="codigos" id="codigos"></div>
+        <div class="codigos" id="codigos" aria-live="polite"></div>
 
         <h3>3. Registrar saída da fábrica</h3>
         <div class="linha">
-          <input id="codSaida" placeholder="Código da caixa" />
+          <div class="campo">
+            <label for="codSaida">Código da caixa</label>
+            <input id="codSaida" />
+          </div>
           <button data-acao="registrarSaidaFabrica" data-campo="codSaida">Registrar saída</button>
         </div>
 
         <h3>4. Recolher lote</h3>
         <div class="linha">
-          <input id="loteRecolherFab" placeholder="ID do lote" />
-          <input id="motivoFab" placeholder="Motivo" />
+          <div class="campo">
+            <label for="loteRecolherFab">ID do lote</label>
+            <input id="loteRecolherFab" />
+          </div>
+          <div class="campo">
+            <label for="motivoFab">Motivo do recolhimento</label>
+            <input id="motivoFab" />
+          </div>
           <button class="perigo" data-recolher-lote="loteRecolherFab" data-recolher-motivo="motivoFab">
             Recolher lote
           </button>
         </div>
 
-        <div class="msg" id="msg-fabricante"></div>
+        <div class="msg" id="msg-fabricante" role="status"></div>
       </section>
 
       <!-- Distribuidor -->
       <section class="card painel oculto" data-papel="distribuidor">
-        <h2>Distribuidor</h2>
+        <h2><span class="icone-papel" aria-hidden="true">⇄</span>Distribuidor</h2>
         <div class="linha">
-          <input id="codDistrib" placeholder="Código da caixa" />
+          <div class="campo">
+            <label for="codDistrib">Código da caixa</label>
+            <input id="codDistrib" />
+          </div>
           <button data-acao="registrarChegadaDistribuidor" data-campo="codDistrib">Registrar chegada</button>
         </div>
-        <div class="msg" id="msg-distribuidor"></div>
+        <div class="msg" id="msg-distribuidor" role="status"></div>
       </section>
 
       <!-- Farmácia -->
       <section class="card painel oculto" data-papel="farmacia">
-        <h2>Farmácia</h2>
+        <h2><span class="icone-papel" aria-hidden="true">+</span>Farmácia</h2>
         <div class="linha">
-          <input id="codFarmacia" placeholder="Código da caixa" />
-          <button data-acao="registrarChegadaFarmacia" data-campo="codFarmacia">Registrar chegada</button>
+          <div class="campo">
+            <label for="codFarmacia">Código da caixa</label>
+            <input id="codFarmacia" />
+          </div>
+          <button class="secundario" data-acao="registrarChegadaFarmacia" data-campo="codFarmacia">Registrar chegada</button>
           <button data-acao="registrarVenda" data-campo="codFarmacia">Registrar venda</button>
         </div>
-        <div class="msg" id="msg-farmacia"></div>
+        <div class="msg" id="msg-farmacia" role="status"></div>
       </section>
     </main>
   </body>

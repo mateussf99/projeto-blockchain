@@ -91,10 +91,12 @@ export async function atualizarListaEmpresas() {
     );
 
     lista.innerHTML = `
-      <table class="tabela">
-        <thead><tr><th>Empresa</th><th>Papel</th><th>Endereço</th><th>Saldo</th><th></th></tr></thead>
-        <tbody>${linhas.join("")}</tbody>
-      </table>`;
+      <div class="tabela-container" role="region" aria-labelledby="tituloEmpresas" tabindex="0">
+        <table class="tabela">
+          <thead><tr><th scope="col">Empresa</th><th scope="col">Papel</th><th scope="col">Endereço</th><th scope="col">Saldo</th><th scope="col">Ações</th></tr></thead>
+          <tbody>${linhas.join("")}</tbody>
+        </table>
+      </div>`;
 
     lista.querySelectorAll("[data-descadastrar]").forEach((botao) => {
       aoClicar(botao, () => descadastrar(botao.dataset.descadastrar, botao.dataset.nome));

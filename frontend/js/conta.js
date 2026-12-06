@@ -76,7 +76,7 @@ async function desenharTopo(endereco, papel) {
 function desenharTopoMetaMask(endereco, papel) {
   const area = el("contaArea");
   if (!endereco) {
-    area.innerHTML = `<button class="claro" id="btnConectar">Conectar MetaMask</button><div class="conta-erro" id="erroConta"></div>`;
+    area.innerHTML = `<button id="btnConectar">Conectar MetaMask</button><div class="conta-erro" id="erroConta" role="status"></div>`;
     el("btnConectar").addEventListener("click", async () => {
       try {
         await usarConta(await conectarMetaMask());
@@ -101,14 +101,17 @@ async function desenharTopoSemCarteira(endereco, papel) {
       return `<option value="${conta}" ${conta === endereco ? "selected" : ""}>${esc(rotulo)}</option>`;
     })
   );
+  const manterFoco = document.activeElement?.id === "seletorConta";
   area.innerHTML = `
-    <label for="seletorConta">Conta (sem carteira):</label>
+    <label for="seletorConta">Conta de teste</label>
     <select id="seletorConta">
       <option value="">— só consultar —</option>
       ${opcoes.join("")}
     </select>
     ${papel ? `<div class="conta-linha">${seloPapel(papel)}</div>` : ""}`;
-  el("seletorConta").addEventListener("change", (e) => usarConta(e.target.value));
+  const seletor = el("seletorConta");
+  seletor.addEventListener("change", (e) => usarConta(e.target.value));
+  if (manterFoco) seletor.focus();
 }
 
 // ---------------------------------------------------------------------------

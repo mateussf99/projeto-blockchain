@@ -12,7 +12,10 @@
   --ok: #0b6e4f;
   --alerta: #b45309;
   --erro: #b91c1c;
-  --raio: 10px;
+  --verde-escuro: #104b3c;
+  --verde-claro: #e6f4ee;
+  --borda-campo: #87949f;
+  --raio: 16px;
 }
 
 * {
@@ -24,45 +27,70 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   background: var(--bg);
   color: var(--texto);
+  line-height: 1.5;
 }
 
 /* ---------- Cabeçalho ---------- */
 
 .topo {
+  background: var(--card);
+  border-bottom: 1px solid var(--borda);
+}
+
+.topo-interno {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 16px 24px;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 24px;
+  max-width: 1040px;
+  margin: auto;
+  padding: 18px 20px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.marca-simbolo {
+  display: grid;
+  flex: 0 0 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 13px;
   background: var(--primaria);
   color: #fff;
 }
 
-.topo h1 {
-  margin: 0;
-  font-size: 1.2rem;
+/* Cápsula com um traço central, desenhada na cor da marca. */
+.marca-simbolo::before {
+  content: "";
+  width: 26px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  transform: rotate(-40deg);
 }
 
-.topo select {
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 6px;
-  font-size: 0.95rem;
+.topo h1 {
+  margin: 0;
+  color: var(--verde-escuro);
+  font-size: 1.05rem;
+  line-height: 1.2;
 }
 
 .conta,
 .rede {
-  font-size: 0.8rem;
-  opacity: 0.85;
-}
-
-.rede {
   margin-top: 4px;
+  color: var(--suave);
+  font-size: 0.8rem;
 }
 
 .topo a {
-  color: #fff;
+  color: var(--primaria);
 }
 
 /* ---------- Layout ---------- */
@@ -70,33 +98,40 @@ body {
 main {
   display: grid;
   gap: 20px;
-  max-width: 960px;
-  margin: 24px auto;
-  padding: 0 16px;
+  max-width: 1040px;
+  margin: clamp(20px, 5vw, 44px) auto;
+  padding: 0 20px;
 }
 
 .card {
-  padding: 20px;
+  min-width: 0;
+  padding: clamp(16px, 4vw, 30px);
   background: var(--card);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
+  box-shadow: 0 4px 18px #1d273308;
 }
 
 .card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0 0 12px;
-  font-size: 1.05rem;
+  font-size: 1.25rem;
 }
 
 .card h3 {
-  margin: 18px 0 8px;
-  font-size: 0.95rem;
-  color: var(--suave);
+  margin: 22px 0 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borda);
+  font-size: 1rem;
 }
 
 .linha {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: end;
+  gap: 10px;
   margin-bottom: 10px;
 }
 
@@ -106,32 +141,62 @@ main {
 
 /* ---------- Formulários ---------- */
 
-input {
-  flex: 1;
-  min-width: 160px;
-  padding: 8px 10px;
-  border: 1px solid var(--borda);
-  border-radius: 6px;
-  font-size: 0.95rem;
+.campo {
+  display: grid;
+  flex: 1 1 155px;
+  min-width: 0;
+  gap: 4px;
 }
 
-input.curto {
-  flex: 0 0 90px;
+.campo.curto {
+  flex: 0 1 100px;
+}
+
+.campo label {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+.campo input,
+select {
+  width: 100%;
   min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--borda-campo);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--texto);
+}
+
+input::placeholder {
+  color: var(--suave);
+}
+
+:focus-visible {
+  outline: 3px solid var(--primaria);
+  outline-offset: 3px;
 }
 
 button {
-  padding: 8px 14px;
+  min-height: 44px;
+  padding: 8px 16px;
   border: 1px solid var(--primaria);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--primaria);
   color: #fff;
-  font-size: 0.95rem;
+  font-weight: 650;
   cursor: pointer;
 }
 
-button:hover {
-  filter: brightness(1.1);
+button:hover:not(:disabled) {
+  filter: brightness(0.92);
 }
 
 button:disabled {
@@ -145,6 +210,62 @@ button.perigo {
 }
 
 /* ---------- Resultado da consulta ---------- */
+
+.consulta {
+  background: linear-gradient(130deg, #e8f5ee, #f8fcfa 65%);
+  border-color: #beded0;
+}
+
+.consulta h2 {
+  margin-bottom: 4px;
+  color: var(--verde-escuro);
+  font-size: clamp(1.5rem, 4vw, 2.05rem);
+  letter-spacing: -0.025em;
+}
+
+.consulta .dica {
+  margin-bottom: 20px;
+  font-size: 1rem;
+}
+
+.icone-busca {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin-right: 5px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.icone-busca::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  bottom: -3px;
+  width: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.icone-papel {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--verde-claro);
+  color: var(--verde-escuro);
+}
+
+#resultado:not(:empty) {
+  margin-top: 18px;
+  padding: clamp(14px, 3vw, 22px);
+  border: 1px solid #beded0;
+  border-radius: 12px;
+  background: var(--card);
+}
 
 .selo {
   display: inline-block;
@@ -168,7 +289,7 @@ button.perigo {
 
 .detalhes {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
   gap: 4px 16px;
   margin: 14px 0;
 }
@@ -179,6 +300,7 @@ button.perigo {
 
 .detalhes dd {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Linha do tempo ---------- */
@@ -208,6 +330,7 @@ button.perigo {
 
 .timeline small {
   display: block;
+  overflow-wrap: anywhere;
   color: var(--suave);
 }
 
@@ -216,13 +339,22 @@ button.perigo {
 .msg {
   margin-top: 8px;
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.msg:not(:empty) {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bg);
 }
 
 .msg.ok {
+  background: var(--verde-claro);
   color: var(--ok);
 }
 
 .msg.erro {
+  background: #fdf0f0;
   color: var(--erro);
 }
 
@@ -243,6 +375,8 @@ button.perigo {
 }
 
 .codigos code {
+  overflow-wrap: anywhere;
+  min-width: 0;
   padding: 4px 8px;
   background: var(--bg);
   border: 1px solid var(--borda);
@@ -252,31 +386,34 @@ button.perigo {
 /* ---------- Conta conectada (topo) ---------- */
 
 .conta-area {
+  min-width: 0;
   text-align: right;
 }
 
 .conta-area label {
   font-size: 0.85rem;
-  margin-right: 6px;
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 650;
 }
 
 .conta-linha {
-  margin-bottom: 4px;
+  margin-top: 6px;
 }
 
 .conta-erro {
   max-width: 320px;
   margin-top: 6px;
   font-size: 0.8rem;
-  color: #ffd7d7;
+  color: var(--erro);
 }
 
 .selo-papel {
   display: inline-block;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #fff;
-  color: var(--texto);
+  background: var(--verde-claro);
+  color: var(--verde-escuro);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -291,33 +428,15 @@ button.perigo {
 
 /* ---------- Variações de botão ---------- */
 
-button.claro {
-  background: #fff;
-  color: var(--primaria);
-  border-color: #fff;
-  font-weight: 600;
-}
-
 button.secundario {
   background: #fff;
   color: var(--primaria);
 }
 
 button.pequeno {
+  min-height: 36px;
   padding: 4px 10px;
   font-size: 0.8rem;
-}
-
-select {
-  padding: 8px 10px;
-  border: 1px solid var(--borda);
-  border-radius: 6px;
-  font-size: 0.95rem;
-  background: #fff;
-}
-
-.topo select {
-  max-width: 280px;
 }
 
 /* ---------- Textos auxiliares ---------- */
@@ -333,12 +452,15 @@ select {
   flex: 1;
   gap: 8px;
   align-items: center;
+  align-self: center;
   font-size: 0.9rem;
 }
 
 .opcao input {
-  flex: 0;
-  min-width: 0;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primaria);
 }
 
 .aviso {
@@ -356,6 +478,10 @@ select {
 
 /* ---------- Tabela de empresas ---------- */
 
+.tabela-container {
+  overflow-x: auto;
+}
+
 .tabela {
   width: 100%;
   border-collapse: collapse;
@@ -370,10 +496,34 @@ select {
 }
 
 .tabela th {
-  color: var(--suave);
+  background: var(--bg);
+  color: var(--texto);
   font-weight: 600;
 }
 
 .tabela a {
   color: var(--primaria);
+}
+
+@media (max-width: 580px) {
+  .conta-area {
+    width: 100%;
+    text-align: left;
+  }
+
+  .linha > button {
+    width: 100%;
+  }
+
+  .opcao {
+    flex-basis: 100%;
+  }
+
+  .detalhes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detalhes dd {
+    margin-bottom: 8px;
+  }
 }
