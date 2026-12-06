@@ -10,22 +10,20 @@
 
   <body>
     <header class="topo">
-      <h1>💊 Rastreabilidade de Medicamentos</h1>
       <div>
-        <label for="papel">Atuar como:</label>
-        <select id="papel">
-          <option value="consumidor">Consumidor (só consulta)</option>
-          <option value="fabricante">Fabricante</option>
-          <option value="distribuidor">Distribuidor</option>
-          <option value="farmacia">Farmácia</option>
-          <option value="admin">Admin / Regulador</option>
-        </select>
-        <div class="conta" id="contaAtual"></div>
+        <h1>Rastreabilidade de Medicamentos</h1>
+        <div class="rede" id="infoRede"></div>
       </div>
+
+      <!-- Conta conectada: botão do MetaMask (ou lista de contas no modo sem carteira) -->
+      <div class="conta-area" id="contaArea"></div>
     </header>
 
     <main>
-      <!-- Consulta pública (qualquer pessoa) -->
+      <!-- Aviso para contas sem papel cadastrado -->
+      <section class="card aviso oculto" id="avisoSemPapel"></section>
+
+      <!-- Consulta pública (qualquer pessoa, sem carteira) -->
       <section class="card">
         <h2>Verificar caixa</h2>
         <form class="linha" id="formConsulta">
@@ -33,6 +31,47 @@
           <button type="submit">Verificar</button>
         </form>
         <div id="resultado"></div>
+      </section>
+
+      <!-- Admin / Regulador -->
+      <section class="card painel oculto" data-papel="admin">
+        <h2>Admin / Regulador</h2>
+
+        <h3>Cadastrar empresa</h3>
+        <p class="dica">
+          Peça à empresa o <b>endereço</b> da carteira dela (começa com <code>0x</code> e tem 42 caracteres).
+          Nunca peça nem digite a chave privada de ninguém.
+        </p>
+        <div class="linha">
+          <input id="novoEndereco" placeholder="Endereço da carteira (0x…)" />
+          <input id="novoNome" placeholder="Nome da empresa" />
+          <select id="novoPapel">
+            <option value="1">Fabricante</option>
+            <option value="2">Distribuidor</option>
+            <option value="3">Farmácia</option>
+          </select>
+        </div>
+        <div class="linha">
+          <label class="opcao">
+            <input type="checkbox" id="enviarEth" checked />
+            Enviar 0,01 ETH para essa conta pagar as taxas das transações
+          </label>
+          <button id="btnCadastrarEmpresa">Cadastrar empresa</button>
+        </div>
+
+        <h3>Empresas cadastradas</h3>
+        <div id="listaEmpresas"></div>
+
+        <h3>Recolher lote</h3>
+        <div class="linha">
+          <input id="loteRecolherAdm" placeholder="ID do lote" />
+          <input id="motivoAdm" placeholder="Motivo do recolhimento" />
+          <button class="perigo" data-recolher-lote="loteRecolherAdm" data-recolher-motivo="motivoAdm">
+            Recolher lote
+          </button>
+        </div>
+
+        <div class="msg" id="msg-admin"></div>
       </section>
 
       <!-- Fabricante -->
@@ -93,19 +132,6 @@
           <button data-acao="registrarVenda" data-campo="codFarmacia">Registrar venda</button>
         </div>
         <div class="msg" id="msg-farmacia"></div>
-      </section>
-
-      <!-- Admin / Regulador -->
-      <section class="card painel oculto" data-papel="admin">
-        <h2>Admin / Regulador</h2>
-        <div class="linha">
-          <input id="loteRecolherAdm" placeholder="ID do lote" />
-          <input id="motivoAdm" placeholder="Motivo do recolhimento" />
-          <button class="perigo" data-recolher-lote="loteRecolherAdm" data-recolher-motivo="motivoAdm">
-            Recolher lote
-          </button>
-        </div>
-        <div class="msg" id="msg-admin"></div>
       </section>
     </main>
   </body>

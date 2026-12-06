@@ -1,54 +1,10 @@
-// Painéis de cada participante (fabricante, distribuidor, farmácia e admin).
-import { contratoComo, enderecoDe, traduzirErro } from "./blockchain.js";
+// Painéis das empresas (fabricante, distribuidor e farmácia) e o recolhimento de lote.
 import { el, esc, valor } from "./dom.js";
+import { aoClicar, executar, mostrarMensagem } from "./transacoes.js";
 
-let papelAtual = "consumidor";
-
-function mostrarMensagem(texto, sucesso) {
-  const alvo = document.getElementById(`msg-${papelAtual}`);
-  if (!alvo) return;
-  alvo.className = `msg ${sucesso ? "ok" : "erro"}`;
-  alvo.textContent = `${sucesso ? "✔" : "✖"} ${texto}`;
-}
-
-/** Envia uma transação como o participante atual e mostra o resultado. */
-async function executar(operacao, mensagemSucesso) {
-  if (papelAtual === "consumidor") return false;
-  try {
-    const contrato = await contratoComo(papelAtual);
-    const tx = await operacao(contrato);
-    await tx.wait();
-    mostrarMensagem(mensagemSucesso, true);
-    return true;
-  } catch (erro) {
-    mostrarMensagem(traduzirErro(erro), false);
-    return false;
-  }
-}
-
-/** Desabilita o botão enquanto a transação está sendo processada. */
-function aoClicar(botao, acao) {
-  botao.addEventListener("click", async () => {
-    botao.disabled = true;
-    try {
-      await acao();
-    } finally {
-      botao.disabled = false;
-    }
-  });
-}
-
-// ---------------------------------------------------------------------------
-// Troca de participante
-// ---------------------------------------------------------------------------
-
-function trocarPapel(papel) {
-  papelAtual = papel;
-  document.querySelectorAll(".painel").forEach((painel) => {
-    painel.classList.toggle("oculto", painel.dataset.papel !== papel);
-  });
-  const endereco = papel === "consumidor" ? "" : enderecoDe(papel);
-  el("contaAtual").textContent = endereco ? `Conta: ${endereco}` : "";
+/** Painel onde está o botão (fabricante, distribuidor, farmacia ou admin). */
+function painelDe(botao) {
+  return botao.closest(".painel").dataset.papel;
 }
 
 // ---------------------------------------------------------------------------
@@ -59,17 +15,19 @@ async function cadastrarLote() {
   const loteId = valor("loteId");
   const medicamento = valor("medicamento");
   const data = valor("validade");
-  if (!loteId || !medicamento || !data) return mostrarMensagem("Preencha ID, medicamento e validade.", false);
+  if (!loteId || !medicamento || !data) {
+    return mostrarMensagem("fabricante", "Preencha o ID do lote, o medicamento e a validade.", "erro");
+  }
 
   const validade = Math.floor(new Date(data).getTime() / 1000);
-  await executar((c) => c.cadastrarLote(loteId, medicamento, validade), `Lote ${loteId} cadastrado.`);
+  await executar("fabricante", (c) => c.cadastrarLote(loteId, medicamento, validade), `Lote ${loteId} cadastrado.`);
 }
 
 async function cadastrarCaixas() {
   const lote = valor("loteCaixas");
   const prefixo = valor("prefixo") || "CX";
   const quantidade = Math.min(20, Math.max(1, Number(valor("qtd")) || 1));
-  if (!lote) return mostrarMensagem("Informe o lote.", false);
+  if (!lote) return mostrarMensagem("fabricante", "Informe o ID do lote.", "erro");
 
   const lista = el("codigos");
   lista.innerHTML = "";
@@ -77,7 +35,7 @@ async function cadastrarCaixas() {
 
   for (let i = 1; i <= quantidade; i++) {
     const codigo = `${prefixo}-${sufixo}-${i}`;
-    const ok = await executar((c) => c.cadastrarCaixa(codigo, lote), `Caixa ${codigo} cadastrada.`);
+    const ok = await executar("fabricante", (c) => c.cadastrarCaixa(codigo, lote), `Caixa ${codigo} cadastrada (${i} de ${quantidade}).`);
     if (!ok) break;
     lista.insertAdjacentHTML("beforeend", `<code>${esc(codigo)}</code>`);
   }
@@ -88,10 +46,6 @@ async function cadastrarCaixas() {
 // ---------------------------------------------------------------------------
 
 export function iniciarPaineis() {
-  const seletor = el("papel");
-  seletor.addEventListener("change", () => trocarPapel(seletor.value));
-  trocarPapel(seletor.value);
-
   aoClicar(el("btnLote"), cadastrarLote);
   aoClicar(el("btnCaixas"), cadastrarCaixas);
 
@@ -99,20 +53,22 @@ export function iniciarPaineis() {
   document.querySelectorAll("[data-acao]").forEach((botao) => {
     const { acao, campo } = botao.dataset;
     aoClicar(botao, async () => {
+      const painel = painelDe(botao);
       const codigo = valor(campo);
-      if (!codigo) return mostrarMensagem("Informe o código da caixa.", false);
-      await executar((c) => c[acao](codigo), `${botao.textContent.trim()}: ${codigo}`);
+      if (!codigo) return mostrarMensagem(painel, "Informe o código da caixa.", "erro");
+      await executar(painel, (c) => c[acao](codigo), `${botao.textContent.trim()}: ${codigo}`);
     });
   });
 
   // Botões de recolhimento (fabricante e admin)
   document.querySelectorAll("[data-recolher-lote]").forEach((botao) => {
     aoClicar(botao, async () => {
+      const painel = painelDe(botao);
       const lote = valor(botao.dataset.recolherLote);
       const motivo = valor(botao.dataset.recolherMotivo);
-      if (!lote || !motivo) return mostrarMensagem("Informe lote e motivo.", false);
+      if (!lote || !motivo) return mostrarMensagem(painel, "Informe o ID do lote e o motivo.", "erro");
       if (!confirm(`Recolher o lote ${lote}? Todas as caixas dele ficarão bloqueadas.`)) return;
-      await executar((c) => c.recolherLote(lote, motivo), `Lote ${lote} recolhido.`);
+      await executar(painel, (c) => c.recolherLote(lote, motivo), `Lote ${lote} recolhido.`);
     });
   });
 }

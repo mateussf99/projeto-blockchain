@@ -11,15 +11,15 @@ export const ETAPAS = [
 
 export const ETAPA_VENDIDA = 4;
 
-/** Tradução dos erros personalizados do contrato. */
-export const MENSAGENS_ERRO = {
-  ApenasAdmin: "Apenas o admin pode fazer isso.",
-  PapelInvalido: "Sua conta não tem permissão para esta etapa.",
-  LoteJaExiste: "Já existe um lote com esse ID.",
-  LoteInexistente: "Lote não encontrado.",
-  CaixaJaExiste: "Já existe uma caixa com esse código.",
-  CaixaInexistente: "Caixa não encontrada (possível falsificação).",
-  LoteBloqueado: "LOTE RECOLHIDO: movimentação bloqueada.",
-  EtapaForaDeOrdem: "Etapa fora de ordem: a caixa não está na etapa anterior esperada.",
-  NaoEhFabricanteDoLote: "Este lote pertence a outro fabricante.",
-};
+/** Papéis na mesma ordem do enum `Papel` do contrato (o admin é tratado à parte). */
+export const PAPEIS = [
+  { chave: "nenhum", nome: "Sem papel" },
+  { chave: "fabricante", nome: "Fabricante" },
+  { chave: "distribuidor", nome: "Distribuidor" },
+  { chave: "farmacia", nome: "Farmácia" },
+];
+
+export const PAPEL_ADMIN = { chave: "admin", nome: "Admin / Regulador" };
+
+/** Quanto ETH o admin envia para uma empresa nova pagar as taxas. */
+export const ETH_PARA_EMPRESA = "0.01";

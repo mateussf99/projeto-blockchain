@@ -1,5 +1,5 @@
 // Consulta pública: qualquer pessoa verifica se a caixa é original e por onde passou.
-import { leitura, traduzirErro } from "./blockchain.js";
+import { leitura, linkExplorador, traduzirErro } from "./blockchain.js";
 import { ETAPAS, ETAPA_VENDIDA } from "./constantes.js";
 import { el, esc, formatarData, formatarDataHora } from "./dom.js";
 
@@ -53,10 +53,14 @@ function selo(recolhido, etapa) {
 }
 
 function itemHistorico(evento, nomes) {
+  const link = linkExplorador("address", evento.ator);
+  const endereco = link
+    ? `<a href="${link}" target="_blank" rel="noopener"><code>${evento.ator}</code> ↗</a>`
+    : `<code>${evento.ator}</code>`;
   return `
     <li>
       <b>${ETAPAS[Number(evento.etapa)]}</b>
       <small>${esc(nomes.get(evento.ator) ?? "")} · ${formatarDataHora(evento.timestamp)}</small>
-      <small><code>${evento.ator}</code></small>
+      <small>${endereco}</small>
     </li>`;
 }
