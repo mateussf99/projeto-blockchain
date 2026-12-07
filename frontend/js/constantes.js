@@ -22,4 +22,4 @@ export const PAPEIS = [
 export const PAPEL_ADMIN = { chave: "admin", nome: "Admin / Regulador" };
 
 /** Quanto ETH o admin envia para uma empresa nova pagar as taxas. */
-export const ETH_PARA_EMPRESA = "1";
+export const ETH_PARA_EMPRESA = "0.01";
