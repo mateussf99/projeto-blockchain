@@ -276,7 +276,7 @@ A página mostra o painel de acordo com a **conta conectada no MetaMask**. Para 
    - o **endereço** da carteira da empresa (começa com `0x` e tem 42 caracteres);
    - o nome da empresa;
    - o papel (fabricante, distribuidor ou farmácia).
-3. Deixe marcado **"Enviar 0,01 ETH…"** para a empresa ter saldo para pagar as taxas. O MetaMask pede duas confirmações: o cadastro e o envio.
+3. Deixe marcado **"Enviar 1 ETH…"** para a empresa ter saldo para pagar as taxas. O MetaMask pede duas confirmações: o cadastro e o envio.
 4. A tabela **Empresas cadastradas** mostra o papel, o endereço e o saldo de cada empresa, com o botão **Descadastrar**.
 
 > 🔒 O admin cadastra o **endereço** (público) da empresa, **nunca a chave privada**. Se alguém colar uma chave privada no campo, a página recusa e avisa.
