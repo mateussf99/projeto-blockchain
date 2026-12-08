@@ -41,7 +41,7 @@ Projeto da disciplina de Blockchain: rastreia cada caixa de medicamento **da fá
 Cada passo vira um registro permanente na blockchain:
 
 ```
-Cadastrada  →  Saiu da fábrica  →  Chegou no distribuidor  →  Chegou na farmácia  →  Vendida
+Cadastrada  ->  Saiu da fábrica  ->  Chegou no distribuidor  ->  Chegou na farmácia  ->  Vendida
 ```
 
 ### Regras garantidas pelo contrato
@@ -176,7 +176,7 @@ O seed cadastra 3 empresas (contas #1, #2 e #3 do Hardhat) e cria caixas em cada
 
 ### 5. Configurar o MetaMask (só na primeira vez)
 
-Importe as contas de teste do Hardhat no MetaMask: menu de contas → *Adicionar conta* → *Importar conta* → cole a chave privada. Dê a cada uma o nome da tabela.
+Importe as contas de teste do Hardhat no MetaMask: menu de contas -> *add wallet* -> *Import an account* -> cole a chave privada. Dê a cada uma o nome da tabela.
 
 | Nome no MetaMask | Conta | Endereço | Chave privada |
 |---|---|---|---|
@@ -188,7 +188,7 @@ Importe as contas de teste do Hardhat no MetaMask: menu de contas → *Adicionar
 - Se você colocou a sua própria chave no `.env` (passo 2), não precisa importar a conta #0: o admin é a sua conta.
 - Sem o `npm run seed`, as contas #1 a #3 ainda não têm papel. Cadastre-as como admin pela página (ou cadastre qualquer outra conta sua).
 
-> ⚠️ Essas chaves são **públicas**: são iguais para qualquer pessoa que use o Hardhat, e o `npm run node` as mostra no terminal. Use-as **só na rede local** e nunca mande ETH de verdade para esses endereços.
+> Essas chaves são **públicas**: são iguais para qualquer pessoa que use o Hardhat, e o `npm run node` as mostra no terminal. Use-as **só na rede local** e nunca mande ETH de verdade para esses endereços.
 
 A rede local ("Local (Hardhat)", chain ID `31337`) não precisa ser cadastrada à mão. Ao conectar, a página pede para o MetaMask adicioná-la: é só aprovar.
 
@@ -200,13 +200,12 @@ npm run frontend
 
 Acesse **http://localhost:3000** e clique em **Conectar MetaMask**. Veja o que fazer em [Usando a página](#usando-a-página).
 
-> 🔁 **Reiniciou o `npm run node`?** A blockchain local recomeça do zero:
+>  **Reiniciou o `npm run node`?** A blockchain local recomeça do zero:
 > 1. Refaça `npm run deploy` (e `npm run seed`, se quiser os exemplos).
-> 2. No MetaMask, vá em *Configurações → Avançado → Limpar dados da aba de atividade*. Sem isso, o MetaMask dá erro de *nonce*.
+> 2. No MetaMask, vá em *Configurações -> Developer Tools -> Delete activity and nonce data*. Sem isso, o MetaMask dá erro de *nonce*.
 
 ### Plano B: rodar sem carteira
 
-Se o MetaMask der problema na hora da apresentação:
 
 ```bash
 npm run frontend:sem-carteira
@@ -220,14 +219,14 @@ No topo da página aparece uma lista de contas para escolher. Nesse modo, o pró
 
 A Sepolia é a rede de teste pública do Ethereum: funciona igual à rede principal, mas o ETH não vale dinheiro.
 
-> ⚠️ **Segurança:** use contas criadas **só para este projeto**. Nunca use a carteira com dinheiro de verdade, e nunca use as contas de teste do Hardhat (as chaves delas são públicas). O `.env` já está no `.gitignore`: **nunca** o envie para o GitHub.
+>  **Segurança:** use contas criadas **só para este projeto**. Nunca use a carteira com dinheiro de verdade, e nunca use as contas de teste do Hardhat (as chaves delas são públicas). O `.env` já está no `.gitignore`: **nunca** o envie para o GitHub.
 
 ### 1. Preparar a conta admin
 
 1. No MetaMask, crie uma conta nova chamada **Admin (Sepolia)**.
-2. Ative as redes de teste (*Configurações → Avançado → Mostrar redes de teste*) e selecione a **Sepolia**.
+2. Ative as redes de teste (*Configurações -> Avançado -> Mostrar redes de teste*) e selecione a **Sepolia**.
 3. Copie o endereço da conta e peça ETH de teste num faucet da Sepolia, por exemplo o [Google Cloud Web3 Faucet](https://cloud.google.com/application/web3/faucet/ethereum/sepolia). Cerca de **0,1 ETH** é suficiente para o deploy e para financiar várias empresas.
-4. Copie a chave privada da conta (*⋮ → Detalhes da conta → Mostrar chave privada*) e cole no `.env`:
+4. Copie a chave privada da conta (*⋮ -> Detalhes da conta -> Mostrar chave privada*) e cole no `.env`:
 
 ```ini
 ADMIN_PRIVATE_KEY=0x...
@@ -261,7 +260,6 @@ Acesse **http://localhost:3000**, conecte o MetaMask com a conta **Admin (Sepoli
 
 Na Sepolia não há `seed`: todos os dados são criados pela página.
 
-> 💡 O arquivo `deployments/sepolia.json` pode ir para o GitHub, porque só tem endereços públicos. Assim, colegas e o professor podem clonar o projeto e rodar `npm install` e `npm run frontend:sepolia` para usar o mesmo contrato, sem fazer deploy.
 
 ---
 
@@ -279,7 +277,7 @@ A página mostra o painel de acordo com a **conta conectada no MetaMask**. Para 
 3. Deixe marcado **"Enviar 0,01 ETH…"** para a empresa ter saldo para pagar as taxas. O MetaMask pede duas confirmações: o cadastro e o envio.
 4. A tabela **Empresas cadastradas** mostra o papel, o endereço e o saldo de cada empresa, com o botão **Descadastrar**.
 
-> 🔒 O admin cadastra o **endereço** (público) da empresa, **nunca a chave privada**. Se alguém colar uma chave privada no campo, a página recusa e avisa.
+
 
 ### Empresas
 
@@ -291,30 +289,8 @@ A página mostra o painel de acordo com a **conta conectada no MetaMask**. Para 
 
 A consulta funciona sem conectar carteira: digite o código da caixa e clique em **Verificar**.
 
-> **Dica:** dá para abrir uma consulta direto pela URL: `http://localhost:3000/?codigo=CX-0001`
-
 ---
 
-## Roteiro de demonstração
-
-Na rede local, depois de `npm run seed`:
-
-1. **Consumidor:** consulte `CX-0001`. Aparecem o selo de original e a linha do tempo com cada etapa, a empresa e o horário.
-2. Consulte `CX-9999`: alerta de **possível falsificação**.
-3. Consulte `CX-0100`: alerta de **lote recolhido**, com o motivo.
-4. **Admin:** conecte com a conta admin, veja as empresas cadastradas e cadastre uma nova conta como fabricante.
-5. **Fabricante:** troque para essa conta no MetaMask:
-   - cadastre um lote (ex.: `LOTE-DEMO`, `Paracetamol 750mg`, uma validade qualquer);
-   - cadastre 3 caixas desse lote (os códigos aparecem na tela);
-   - registre a saída da fábrica de uma das caixas.
-6. **Distribuidor** e **Farmácia:** troque de conta e registre a chegada, depois a chegada na farmácia e a venda.
-7. Consulte a caixa: o histórico completo aparece.
-8. Tente uma ação fora de ordem (ex.: a farmácia registrar a chegada de uma caixa que ainda não passou pelo distribuidor). O contrato **rejeita**, com a mensagem explicando o motivo.
-9. **Admin:** recolha o lote `LOTE-DEMO` e tente movimentar uma caixa dele: a operação é **bloqueada**.
-
-> Na demonstração o código da caixa é digitado. Num sistema real, ele viria impresso na embalagem (ex.: em um QR code) e seria lido por um leitor.
-
----
 
 ## Detalhes técnicos
 
@@ -375,11 +351,11 @@ Na rede local, depois de `npm run seed`:
 | "A conta configurada não é o admin deste contrato" | Você trocou o `ADMIN_PRIVATE_KEY` depois do deploy. Rode o deploy de novo |
 | "Sua conta não está cadastrada como …" | A conta conectada não tem esse papel: peça ao admin para cadastrá-la |
 | "Isso parece uma CHAVE PRIVADA, não um endereço!" | No cadastro de empresa, use o **endereço** da carteira, nunca a chave privada |
-| "O MetaMask guardou dados de uma blockchain local antiga" / erro de *nonce* | No MetaMask: *Configurações → Developer tool → Limpar dados da aba de atividade* |
+| "O MetaMask guardou dados de uma blockchain local antiga" / erro de *nonce* | No MetaMask: *Configurações -> Developer tool -> Delete activity and nonce data* |
 | "Saldo insuficiente para pagar a taxa" | Peça ETH ao admin (botão de enviar no cadastro) ou num faucet |
 | "Já existe um pedido aberto no MetaMask" | Clique na extensão do MetaMask e responda o pedido pendente |
 | "MetaMask não encontrado" | Instale a extensão. A consulta funciona sem ela. Na rede local, há o plano B `npm run frontend:sem-carteira` |
 | Saldo de 0 ETH no MetaMask | O MetaMask está em outra rede: selecione **Local (Hardhat)** ou **Sepolia** |
-| Transação demorando na Sepolia | É normal levar de 10 a 30 segundos. Acompanhe pelo link "ver transação ↗" |
+| Transação demorando na Sepolia | É normal levar de 10 a 30 segundos. Acompanhe pelo link "ver transação " |
 | Porta 3000 ocupada | `PORT=4000 npm run frontend` (Linux/Mac/Git Bash) ou `$env:PORT=4000; npm run frontend` (PowerShell) |
 | Porta 8545 ocupada | Feche outro `hardhat node` ou Ganache que esteja rodando |
