@@ -1,4 +1,3 @@
-// Pequenos utilitários para manipular a página.
 
 /** Busca um elemento pelo id (falha cedo se o HTML não tiver o elemento). */
 export function el(id) {

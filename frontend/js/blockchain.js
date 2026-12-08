@@ -206,9 +206,6 @@ export function validarEndereco(texto) {
   return ethers.getAddress(valor.toLowerCase());
 }
 
-// ---------------------------------------------------------------------------
-// Tradução de erros
-// ---------------------------------------------------------------------------
 
 /** Procura a mensagem de erro do contrato (cada carteira/nó coloca num lugar diferente). */
 function motivoDoContrato(erro) {

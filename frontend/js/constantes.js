@@ -1,4 +1,4 @@
-// Constantes e textos usados pela interface.
+
 
 /** Nome de cada etapa, na mesma ordem do enum `Etapa` do contrato. */
 export const ETAPAS = [

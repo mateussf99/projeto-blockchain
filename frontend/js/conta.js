@@ -59,9 +59,7 @@ async function usarConta(endereco) {
   aoTrocarPapel(papel.chave);
 }
 
-// ---------------------------------------------------------------------------
-// Topo da página
-// ---------------------------------------------------------------------------
+
 
 function seloPapel(papel) {
   const empresa = papel.empresa ? ` · ${esc(papel.empresa)}` : "";
@@ -114,9 +112,7 @@ async function desenharTopoSemCarteira(endereco, papel) {
   if (manterFoco) seletor.focus();
 }
 
-// ---------------------------------------------------------------------------
-// Inicialização
-// ---------------------------------------------------------------------------
+
 
 /** Liga o topo da página. `callback(papel)` é chamado sempre que a conta muda. */
 export async function iniciarConta(callback) {
