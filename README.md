@@ -179,6 +179,9 @@ O seed cadastra 3 empresas (contas #1, #2 e #3 do Hardhat) e cria caixas em cada
 
 Importe as contas de teste do Hardhat no MetaMask: menu de contas -> *add wallet* -> *Import an account* -> cole a chave privada. Dê a cada uma o nome da tabela.
 
+- Se você colocou a sua própria chave no `.env` (passo 2), não precisa importar a conta #0: o admin é a sua conta.
+- Sem o `npm run seed`, as contas #1 a #3 ainda não têm papel. Cadastre-as como admin pela página (ou cadastre qualquer outra conta sua).
+
 | Nome no MetaMask | Conta | Endereço | Chave privada |
 |---|---|---|---|
 | Admin (local) | #0 | `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266` | `0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80` |
@@ -186,8 +189,6 @@ Importe as contas de teste do Hardhat no MetaMask: menu de contas -> *add wallet
 | Distribuidor (local) | #2 | `0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC` | `0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a` |
 | Farmácia (local) | #3 | `0x90F79bf6EB2c4f870365E785982E1f101E93b906` | `0x7c852118294e51e653712a81e05800f419141751be58f605c371e15141b007a6` |
 
-- Se você colocou a sua própria chave no `.env` (passo 2), não precisa importar a conta #0: o admin é a sua conta.
-- Sem o `npm run seed`, as contas #1 a #3 ainda não têm papel. Cadastre-as como admin pela página (ou cadastre qualquer outra conta sua).
 
 > Essas chaves são **públicas**: são iguais para qualquer pessoa que use o Hardhat, e o `npm run node` as mostra no terminal. Use-as **só na rede local** e nunca mande ETH de verdade para esses endereços.
 
