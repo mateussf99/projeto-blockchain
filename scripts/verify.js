@@ -26,7 +26,7 @@ async function principal() {
       throw erro;
     }
   }
-  console.log(`✔ Código publicado: ${explorador}/address/${endereco}#code`);
+  console.log(` Código publicado: ${explorador}/address/${endereco}#code`);
 }
 
 executar(principal, REDE);

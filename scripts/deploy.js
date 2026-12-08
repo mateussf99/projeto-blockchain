@@ -1,9 +1,7 @@
 // Faz o deploy do contrato. Quem faz o deploy vira o ADMIN do contrato.
 //   npm run deploy           -> rede local
 //   npm run deploy:sepolia   -> Sepolia
-//
-// As empresas (fabricante, distribuidor e farmácia) NÃO são cadastradas aqui:
-// o admin cadastra cada uma pela página, conectado com o MetaMask.
+
 const hre = require("hardhat");
 const { infoRede, salvar } = require("./deployments");
 const { ErroDoScript, executar } = require("./erros");

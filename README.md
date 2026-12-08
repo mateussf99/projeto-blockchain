@@ -81,6 +81,7 @@ contracts/
   RastreioMedicamentos.sol      contrato inteligente
 test/
   RastreioMedicamentos.test.js  testes automatizados
+  RegrasNegocios.test.js        testes automatizados
 scripts/
   deploy.js                     implanta o contrato (quem implanta vira o admin)
   seed.js                       dados de exemplo (só na rede local)

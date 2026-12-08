@@ -1,12 +1,5 @@
 // Servidor estático mínimo para a pasta frontend/ (sem dependências extras).
-//   node scripts/serve.js                          -> rede local, transações assinadas pelo MetaMask
-//   node scripts/serve.js localhost --sem-carteira -> rede local, o nó assina (sem MetaMask)
-//   node scripts/serve.js sepolia                  -> Sepolia, transações assinadas pelo MetaMask
-//
-// Também entrega:
-//   /contrato.json     -> deployments/<rede>.json (endereço, ABI e contas) + modo de assinatura
-//   /vendor/ethers.js  -> ethers.js do node_modules (a página funciona sem internet)
-const http = require("http");
+
 const fs = require("fs");
 const path = require("path");
 const { caminho, infoRede } = require("./deployments");
