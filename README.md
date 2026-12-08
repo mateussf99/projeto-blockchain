@@ -123,7 +123,7 @@ npm install
 cp .env.example .env        # no Prompt do Windows: copy .env.example .env
 ```
 
-(Opcional) Rode os testes do contrato. Saída esperada: **11 testes passando**.
+(Opcional) Rode os testes do contrato.
 
 ```bash
 npm test
