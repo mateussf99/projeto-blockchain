@@ -248,7 +248,7 @@ export function traduzirErro(erro) {
   if (codigo === -32002) return "Já existe um pedido aberto no MetaMask. Clique na extensão para responder.";
 
   const motivo = motivoDoContrato(erro);
-  if (motivo) return motivo; // as mensagens do contrato já estão em português
+  if (motivo) return motivo; 
 
   if (/insufficient funds/i.test(texto)) {
     return "Saldo insuficiente para pagar a taxa (gas) da transação. Peça ETH ao admin" + (local ? "." : " ou num faucet da Sepolia.");
@@ -256,7 +256,7 @@ export function traduzirErro(erro) {
   if (local && /nonce|block tag|blockTag/i.test(texto)) {
     return (
       "O MetaMask guardou dados de uma blockchain local antiga (o `npm run node` foi reiniciado). " +
-      "No MetaMask, vá em Configurações → Avançado → \"Limpar dados da aba de atividade\" e tente de novo."
+      "No MetaMask, vá em Configurações - Developer Tools - \"Delete activity and nonce data\" e tente de novo."
     );
   }
   if (/fetch|network|ECONNREFUSED|could not detect network/i.test(texto)) {

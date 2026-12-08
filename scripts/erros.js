@@ -1,6 +1,4 @@
-// Traduz os erros mais comuns dos scripts para mensagens em português.
 
-/** Erro com mensagem já pronta para mostrar (não precisa de tradução). */
 class ErroDoScript extends Error {}
 
 function traduzirErro(erro, rede) {
@@ -8,7 +6,7 @@ function traduzirErro(erro, rede) {
 
   const texto = `${erro?.message ?? ""} ${erro?.code ?? ""} ${erro?.cause?.code ?? ""}`;
 
-  // Mensagem de erro do contrato (os textos do contrato já estão em português)
+  // Mensagem de erro do contrato
   if (erro?.reason) return `O contrato recusou a operação: ${erro.reason}`;
 
   if (/ECONNREFUSED|HH108|couldn't connect|connect to network/i.test(texto)) {
@@ -18,8 +16,7 @@ function traduzirErro(erro, rede) {
   }
   if (/insufficient funds/i.test(texto)) {
     return (
-      "A conta admin não tem ETH suficiente para pagar as taxas (gas). " +
-      "Peça ETH de teste num faucet da Sepolia e tente de novo."
+      "A conta admin não tem ETH suficiente para pagar as taxas (gas). "
     );
   }
   if (/nonce/i.test(texto)) {
@@ -34,7 +31,7 @@ function traduzirErro(erro, rede) {
   return erro?.shortMessage ?? erro?.message ?? String(erro);
 }
 
-/** Executa a função principal de um script e mostra os erros em português. */
+
 function executar(principal, rede) {
   principal().catch((erro) => {
     console.error(`\n✖ ${traduzirErro(erro, rede)}`);

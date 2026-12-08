@@ -87,10 +87,10 @@ scripts/
   verify.js                     publica o código do contrato no Etherscan
   serve.js                      servidor web da página
   deployments.js                lê/grava os dados de deploy de cada rede
-  erros.js                      mensagens de erro dos scripts em português
+  erros.js                      mensagens de erro dos scripts
 deployments/
   localhost.json                gerado pelo deploy local (fora do git)
-  sepolia.json                  gerado pelo deploy na Sepolia (pode ir para o git)
+  sepolia.json                  gerado pelo deploy na Sepolia 
 frontend/
   index.html                    estrutura da página
   css/style.css                 estilos
